@@ -68,7 +68,7 @@ jobs:
 
       - name: Align Kotlin standard library versions
         run: |
-          cat > kotlin-alignment.init.gradle <<'EOF'
+          cat > "$GITHUB_WORKSPACE/kotlin-alignment.init.gradle" <<'EOF'
           allprojects {
               configurations.configureEach {
                   resolutionStrategy {
@@ -81,7 +81,7 @@ jobs:
           EOF
 
       - name: Build debug APK
-        run: gradle -p "$PROJECT_DIR" --init-script kotlin-alignment.init.gradle assembleDebug --stacktrace
+        run: gradle -p "$PROJECT_DIR" --init-script "$GITHUB_WORKSPACE/kotlin-alignment.init.gradle" assembleDebug --stacktrace
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
