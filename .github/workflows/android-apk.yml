@@ -49,6 +49,18 @@ jobs:
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
           echo "Projet Android trouvé : $PROJECT_DIR"
 
+      - name: Fix ML Kit text recognizer import
+        run: |
+          CAPTURE_FILE="$(find "$PROJECT_DIR" -type f -name CaptureService.java -print -quit)"
+          if [ -z "$CAPTURE_FILE" ]; then
+            echo "ERREUR : CaptureService.java introuvable."
+            exit 1
+          fi
+          if ! grep -q '^import com.google.mlkit.vision.text.latin.TextRecognizerOptions;' "$CAPTURE_FILE"; then
+            sed -i '/^package .*;/a import com.google.mlkit.vision.text.latin.TextRecognizerOptions;' "$CAPTURE_FILE"
+          fi
+          echo "Import ML Kit vérifié dans $CAPTURE_FILE"
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
