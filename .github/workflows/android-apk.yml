@@ -21,25 +21,33 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Extract Android project
+      - name: Configure Android SDK
         run: |
-          unzip -o ClashRoyaleV33_GITHUB_READY.zip -d project-archive
-          PROJECT_DIR="$(find project-archive -type f \( -name settings.gradle -o -name settings.gradle.kts \) -print -quit | xargs dirname)"
-          if [ -z "$PROJECT_DIR" ]; then
-            echo "Android Gradle project not found in archive"
-            find project-archive -maxdepth 5 -type f
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager -print -quit)"
+          if [ -z "$SDKMANAGER" ]; then
+            echo "sdkmanager introuvable dans ANDROID_HOME"
             exit 1
           fi
-          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
-          echo "Android project: $PROJECT_DIR"
+          echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          yes | "$SDKMANAGER" --licenses
+          "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Install Android packages
+      - name: Inspect and extract Android project
         run: |
-          yes | sdkmanager --licenses
-          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          echo "Contenu de l'archive :"
+          unzip -l ClashRoyaleV33_GITHUB_READY.zip
+          unzip -o ClashRoyaleV33_GITHUB_READY.zip -d project-archive
+          PROJECT_FILE="$(find project-archive -type f \( -name settings.gradle -o -name settings.gradle.kts \) -print -quit)"
+          if [ -z "$PROJECT_FILE" ]; then
+            echo "ERREUR : aucun projet Gradle Android trouvé dans l'archive."
+            find project-archive -maxdepth 6 -type f
+            exit 1
+          fi
+          PROJECT_DIR="$(dirname "$PROJECT_FILE")"
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          echo "Projet Android trouvé : $PROJECT_DIR"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -53,6 +61,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ClashRoyaleV33-debug-apk
-          path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/*.apk
+          path: project-archive/**/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
