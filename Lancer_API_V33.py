@@ -4,10 +4,10 @@ import os
 import runpy
 
 BASE = os.path.dirname(os.path.abspath(__file__))
-MODULE = os.path.join(BASE, "strategic_assistant_v33.py")
+MODULE = os.path.join(BASE, "strategic_assistant_v33(2).py")
 
 if not os.path.isfile(MODULE):
-    raise SystemExit("ERREUR : strategic_assistant_v33.py doit être dans le même dossier.")
+    raise SystemExit("ERREUR : strategic_assistant_v33(2).py doit être dans le même dossier.")
 
 namespace = runpy.run_path(MODULE)
 server = namespace.get("run_live_server")
